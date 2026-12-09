@@ -9,7 +9,7 @@ export const siteConfig = {
     github: "https://github.com/rydnj",
   },
 
-  aboutMe: `I build machine learning and LLM systems for insurance data. At Jeex Innovations I'm the only engineer on the models that predict what each workers' compensation claim will cost, and I take them from the raw payment records all the way to the API the platform calls.\n\nThe data needed work before any modeling could start. Reserve history hadn't survived the migration, so I had the models predict payments instead, and I later caught a truncation that had cut short the labels on about 12% of the training rows. On 22 months of claims the models never saw, the 5% they ranked highest included 93% of the claims that went on to cost more than $10,000 within 180 days. Leadership approved my deployment plan, and the models now run behind an API.\n\nIn my own time I build LLM systems. My latest, ClaimLens, lets people ask questions about health-insurance claims in plain English. A LangGraph agent answers through read-only SQL tools served over MCP, and the database hides patient details from any role that shouldn't see them, so even a jailbroken model can't leak them. It answers 86% of a 150-question benchmark correctly at about $0.0003 a question, and none of 72 red-team runs got through. Before that I built ComplianceScope, which screens SEC filings for compliance risk in under 2 minutes instead of 4–6 hours of an analyst's time.\n\nI have an MS in AI from Northeastern and a First Class Honours BSc in Computer Science from Heriot-Watt, where I co-wrote a Springer paper on recognizing Indian Sign Language from video (97.9% accuracy on INCLUDE-50).\n\nNext, I'm looking for an AI engineering role where I can keep working across the whole problem, from the data to the deployed system. I'm based in Boston and open to remote work or relocating within the US. If that sounds like your team, I'd be glad to talk.`,
+  aboutMe: `I build machine learning and LLM systems for insurance data. At Jeex Innovations I'm the only engineer on the models that predict what each workers' compensation claim will cost, and I take them from the raw payment records all the way to the API the platform calls.\n\nOn 22 months of claims the models never saw, the 5% they ranked highest included 93% of the claims that went on to cost more than $10,000 within 180 days. The models now run behind an API.\n\nIn my own time I build LLM systems. My latest, ClaimLens, lets people ask questions about health-insurance claims in plain English. A LangGraph agent answers through read-only SQL tools served over MCP, and the database hides patient details from any role that shouldn't see them, so even a jailbroken model can't leak them. It answers 86% of a 150-question benchmark correctly at about $0.0003 a question, and none of 72 red-team runs got through. Before that I built ComplianceScope, which screens SEC filings for compliance risk in under 2 minutes instead of 4–6 hours of an analyst's time.\n\nI have an MS in AI from Northeastern and a First Class Honours BSc in Computer Science from Heriot-Watt, where I co-wrote a Springer paper on recognizing Indian Sign Language from video (up to 96.3% on INCLUDE-50).\n\nNext, I'm looking for an AI engineering role where I can keep working across the whole problem, from the data to the deployed system. I'm based in Boston and open to remote work or relocating within the US. If that sounds like your team, I'd be glad to talk.`,
 
   skills: [
     "Python",
@@ -95,13 +95,10 @@ export const siteConfig = {
       description:
         "Sole engineer on reserve prediction for a workers' compensation claims platform, building the models that forecast what each open claim will cost.",
       bullets: [
-        "Built LightGBM Tweedie models that forecast each claim's paid losses over the next 90 and 180 days, medical and indemnity separately, replacing a legacy process trained on adjusters' estimates.",
+        "Built LightGBM Tweedie models that forecast each claim's paid losses over the next 90 and 180 days, medical and indemnity separately.",
         "On a 22-month out-of-time test, the 5% of claims the models ranked highest contained 93% of those that went on to cost more than $10K within 180 days (AUC 0.96–0.99).",
-        "Built the training set from ~511K migrated payment transactions (T-SQL on SQL Server, exported to Parquet, modeled in Python).",
-        "Audited the data before modeling. Reserve history hadn't migrated, so I re-scoped the target to incremental paid losses.",
-        "Caught silent defects that would have biased the models: label truncation in ~12% of training rows, a tail-factor estimation error, and a volume break from a client offboarding, which I handled with censoring.",
-        "Benchmarked against a frequency × severity challenger model and explained the drivers with SHAP.",
-        "Wrote the deployment and cost proposal that leadership approved, served the models behind an API, and handed integration to the .NET / Angular platform team.",
+        "Benchmarked the models against a frequency × severity challenger and explained their drivers with SHAP.",
+        "Took the models from the training data through to deployment behind an API.",
       ],
     },
     {
@@ -123,7 +120,7 @@ export const siteConfig = {
       dateRange: "Jan 2024 – Dec 2025",
       achievements: [
         "GPA: 3.54",
-        "Published research in Computer Vision (Springer LNNS, ICITA 2023)",
+        "Published research in Computer Vision (Springer LNNS, ICITA 2022)",
       ],
     },
     {
