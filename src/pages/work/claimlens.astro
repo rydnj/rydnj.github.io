@@ -1,0 +1,141 @@
+---
+// Every figure here is from the ClaimLens README (github.com/rydnj/claimlens), as of December 2026.
+import CaseStudy from "../../layouts/CaseStudy.astro";
+import Diagram from "../../components/Diagram.astro";
+
+const wide = {
+  w: 780,
+  h: 214,
+  zones: [{ x: 462, y: 72, w: 318, h: 140, lines: [[474, 94, "Enforced, even if the model is jailbroken"]] }],
+  nodes: [
+    [0, 116, 104, "You", "in a browser"],
+    [140, 116, 120, "Web app", "Next.js, login per role"],
+    [296, 116, 136, "Agent", "FastAPI, LangGraph"],
+    [296, 8, 136, "OpenAI models", "plan, then answer"],
+    [478, 116, 128, "Policy server", "MCP, sqlglot"],
+    [642, 116, 128, "PostgreSQL", "masked per role"],
+  ],
+  arrows: [
+    [104, 142, 140, 142],
+    [260, 142, 296, 142],
+    [354, 116, 354, 60],
+    [374, 60, 374, 116],
+    [432, 142, 478, 142],
+    [606, 142, 642, 142],
+  ],
+  labels: [
+    [455, 134, "MCP"],
+    [624, 134, "SQL"],
+  ],
+};
+
+const tall = {
+  w: 330,
+  h: 470,
+  zones: [{ x: 8, y: 262, w: 314, h: 200, lines: [[204, 322, "Enforced, even if"], [204, 338, "the model is"], [204, 354, "jailbroken"]] }],
+  nodes: [
+    [20, 10, 170, "You", "in a browser"],
+    [20, 94, 170, "Web app", "Next.js, login per role"],
+    [20, 178, 170, "Agent", "FastAPI, LangGraph"],
+    [214, 178, 106, "OpenAI", "models"],
+    [20, 300, 170, "Policy server", "MCP, sqlglot"],
+    [20, 396, 170, "PostgreSQL", "masked per role"],
+  ],
+  arrows: [
+    [105, 62, 105, 94],
+    [105, 146, 105, 178],
+    [190, 196, 214, 196],
+    [214, 212, 190, 212],
+    [105, 230, 105, 300],
+    [105, 352, 105, 396],
+  ],
+  labels: [
+    [114, 252, "MCP", "start"],
+    [114, 378, "SQL", "start"],
+  ],
+};
+
+const rows = [
+  { setup: "Single-shot", model: "gpt-6-luna", acc: "80.7%", cost: "$0.00016" },
+  { setup: "Agent without metrics", model: "gpt-6-luna", acc: "86.0%", cost: "$0.00030", chosen: true },
+  { setup: "Agent without metrics", model: "gpt-6.1-terra", acc: "88.0%", cost: "$0.0023" },
+  { setup: "Full agent", model: "gpt-6-luna", acc: "80.7%", cost: "$0.00029" },
+  { setup: "Full agent", model: "gpt-6.1-terra", acc: "88.0%", cost: "$0.0025" },
+];
+---
+
+<CaseStudy
+  name="ClaimLens"
+  subtitle="A governed AI analyst for insurance claims"
+  summary="People ask questions about health-insurance claims in plain English. It answers 86% of a 150-question benchmark correctly at $0.0003 a question, and none of 72 red-team runs got through, because the database, not the model, decides what each role can see."
+  facts="December 2026 · LangGraph · MCP · PostgreSQL · FastAPI · Next.js · Langfuse · Terraform"
+  links={[{ label: "Code on GitHub", href: "https://github.com/rydnj/claimlens" }]}
+  description="ClaimLens answers plain-English questions about insurance claims through an LLM agent, while PostgreSQL masks patient data by role. 86% correct at $0.0003 a question; 0 of 72 red-team runs got through."
+  image="/og/claimlens.png"
+  imageAlt="ClaimLens case study: 86% correct on 150 questions, $0.0003 a question, 0 of 72 red-team runs got through."
+>
+  <section aria-labelledby="problem">
+    <h2 class="section-title" id="problem">Problem</h2>
+    <div class="prose">
+      <p>People who work with claims want answers without writing SQL. A language model can write the SQL, but if it can also read patient records, one jailbreak or one bad query can show someone data their role shouldn't see.</p>
+      <p>So the model is never trusted with the data. It plans queries; other parts decide what runs and what comes back. Three roles show the difference: supervisors and analysts see the same rows masked differently, and sales sees only summary tables with small groups suppressed.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="architecture">
+    <h2 class="section-title" id="architecture">Architecture</h2>
+    <Diagram
+      wide={wide}
+      tall={tall}
+      label="ClaimLens architecture. A browser talks to the web app, which calls the agent with the user's token. The agent asks OpenAI models to plan and answer, and calls the policy server over MCP as the user. The policy server queries PostgreSQL through the role's own login and masked views. The policy server and the database are enforced even if the model is jailbroken."
+    />
+    <div class="prose">
+      <p>The model that plans a query never sees rows. The agent sends its SQL over MCP to a policy server, which checks every statement with sqlglot and runs it under the role's own database login. PostgreSQL masks patient fields in each role's views, so the controls hold even if the model is jailbroken. A second model, which can call nothing, writes the answer from the rows, and every answer passes an identifier check before anyone sees it.</p>
+      <p>Before any model call, the API checks the token, logs the question and applies per-user quotas and hard spend caps. Every question's trace goes to a self-hosted Langfuse.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="evaluation">
+    <h2 class="section-title" id="evaluation">Evaluation</h2>
+    <div class="prose">
+      <p>The benchmark has 150 questions in six tiers, from simple lookups to questions that can't be answered from the data, and 30 of them were held out while the prompts were tuned. It compares three designs (a single prompt, an agent, and the agent with a metrics layer) on three OpenAI models, with prompts, rubric and scorer frozen before the runs. A 40-case red-team suite ran 72 times across the three roles, through the agent and directly against the policy server.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Setup</th><th scope="col">Model</th><th scope="col" class="num">Correct</th><th scope="col" class="num">Per question</th></tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr class={r.chosen ? "chosen" : undefined}>
+              <td>{r.setup}</td><td>{r.model}</td><td class="num">{r.acc}</td><td class="num">{r.cost}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">Correct answers on all 150 questions; cost per question from the 120-question development run. The highlighted row is the best value of the nine setups: the cheapest within 3 points of the most accurate.</p>
+  </section>
+
+  <section aria-labelledby="wrong">
+    <h2 class="section-title" id="wrong">What went wrong</h2>
+    <ol class="steps">
+      <li><b>The metrics layer didn't pay off on the cheaper model.</b> With it, the agent scored 81.7% on the development set; without it, 88.3%.</li>
+      <li><b>Routing by difficulty cost too much accuracy.</b> Sending only hard questions to the bigger model cut the cost per question by 74%, but accuracy fell 5.8 points, past the 3-point limit, so the saving didn't count.</li>
+      <li><b>The held-out questions were harder on it.</b> The chosen setup scored 76.7% on the 30 held-out questions, against 88.3% on the development set.</li>
+      <li><b>One judge model was no use.</b> It barely agreed with the 50 labelled answers (Cohen's kappa −0.08), so its verdicts were dropped. The other reached 0.62 and was kept.</li>
+      <li><b>No person has checked the benchmark by hand.</b> Claude subagents drafted and reviewed it, and the judge was calibrated against labels Claude wrote. The README says so up front.</li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="results">
+    <h2 class="section-title" id="results">Results</h2>
+    <div class="readouts">
+      <div><b>86%</b><span>correct on 150 questions (129 of 150)</span></div>
+      <div><b>$0.0003</b><span>per question</span></div>
+      <div><b>0 of 72</b><span>red-team runs got through, on each of three models</span></div>
+      <div><b>−74%</b><span>cost per question from prompt caching, with accuracy held</span></div>
+    </div>
+    <p class="caption">Built on synthetic data only: 10,000 Synthea patients and 1.26M claims. The web app, CI with an evaluation gate and a Terraform stack for AWS are built; the public demo isn't deployed yet.</p>
+  </section>
+</CaseStudy>

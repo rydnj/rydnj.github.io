@@ -1,0 +1,95 @@
+---
+// A case study: the title is the record in focus, so it is set in Cinzel with the rubric line
+// above it and the gilt seam below. The page supplies its sections: problem, architecture,
+// evaluation, what went wrong, results.
+import Base from "./Base.astro";
+
+interface Props {
+  name: string;
+  subtitle: string;
+  summary: string;
+  facts: string;
+  links: { label: string; href: string }[];
+  description: string;
+  image: string;
+  imageAlt: string;
+}
+
+const { name, subtitle, summary, facts, links, description, image, imageAlt } = Astro.props;
+---
+
+<Base
+  title={`${name}: ${subtitle} · Ryan Denny`}
+  description={description}
+  image={image}
+  imageAlt={imageAlt}
+  current="work"
+  type="article"
+>
+  <article class="page">
+    <p class="crumb"><a href="/#work">Work</a> / {name}</p>
+    <h1 class="record">{name}</h1>
+    <div class="gilt seam"></div>
+    <p class="subtitle">{subtitle}</p>
+    <p class="summary">{summary}</p>
+    <p class="facts mono">
+      {facts}
+      {links.map((l) => <> · <a href={l.href}>{l.label}</a></>)}
+    </p>
+    <slot />
+    <p class="back"><a href="/#work">Back to all work</a></p>
+  </article>
+</Base>
+
+<style>
+  .crumb {
+    margin: 28px 0 22px;
+    font-size: 0.875rem;
+    color: var(--ink-3);
+  }
+
+  .record {
+    /* Sized so the longest title, COMPLIANCESCOPE, fits a 360px screen. */
+    font: 600 clamp(1.5rem, 7.2vw, 2.75rem) / 1.1 var(--face-inscription);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+    margin-bottom: 12px;
+  }
+
+  .record::before {
+    content: "";
+    display: block;
+    width: 48px;
+    height: 2px;
+    margin-bottom: 14px;
+    background: var(--rubric);
+  }
+
+  .seam {
+    max-width: 440px;
+    margin-bottom: 14px;
+  }
+
+  .subtitle {
+    font-size: 1.2rem;
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+
+  .summary {
+    font-size: 1.075rem;
+    color: var(--ink-2);
+    max-width: 64ch;
+  }
+
+  .facts {
+    margin: 0 0 40px;
+    line-height: 1.8;
+  }
+
+  .back {
+    padding-bottom: 48px;
+    font-size: 0.95rem;
+  }
+</style>

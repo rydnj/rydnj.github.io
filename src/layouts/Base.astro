@@ -1,0 +1,86 @@
+---
+// Every page's frame: the head (with Open Graph tags), the lacquer-case header and footer.
+import "@fontsource/cinzel/latin-500.css";
+import "@fontsource/cinzel/latin-600.css";
+import "@fontsource/ibm-plex-sans/latin-400.css";
+import "@fontsource/ibm-plex-sans/latin-500.css";
+import "@fontsource/ibm-plex-sans/latin-600.css";
+import "@fontsource/jetbrains-mono/latin-400.css";
+import "@fontsource/jetbrains-mono/latin-500.css";
+import "../styles/global.css";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { siteConfig } from "../config";
+
+interface Props {
+  title: string;
+  description: string;
+  image: string; // a 1200x630 PNG in public/og/
+  imageAlt: string;
+  current?: "home" | "work";
+  type?: "website" | "article";
+}
+
+const { title, description, image, imageAlt, current = "home", type = "website" } = Astro.props;
+const url = new URL(Astro.url.pathname, siteConfig.url).href;
+const imageUrl = new URL(image, siteConfig.url).href;
+const hasResume = existsSync(join(process.cwd(), "public", siteConfig.resume.replace(/^\//, "")));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#2a2622" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1f242b" media="(prefers-color-scheme: dark)" />
+    <meta name="author" content={siteConfig.name} />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={siteConfig.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="case">
+      <div class="bar">
+        <a class="site-name" href="/">{siteConfig.name}</a>
+        <nav aria-label="Site">
+          <a href="/#work" class={current === "work" ? "current" : undefined}>Work</a>
+          <a href="/#experience">Experience</a>
+          {hasResume && <a href={siteConfig.resume}>Resume</a>}
+          <a href={siteConfig.social.github}>GitHub</a>
+          <a href={siteConfig.social.linkedin}>LinkedIn</a>
+        </nav>
+      </div>
+    </header>
+    <main id="content">
+      <slot />
+    </main>
+    <footer class="case">
+      <div class="bar">
+        <p>{siteConfig.name} · Boston</p>
+        <nav aria-label="Elsewhere">
+          <a href={siteConfig.social.github}>GitHub</a>
+          <a href={siteConfig.social.linkedin}>LinkedIn</a>
+          {hasResume && <a href={siteConfig.resume}>Resume</a>}
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

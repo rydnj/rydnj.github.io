@@ -22,3 +22,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Scratch files from npm run og
+scripts/.og-tmp/

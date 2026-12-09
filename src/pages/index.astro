@@ -1,39 +1,223 @@
 ---
-import Header from "../components/Header.astro";
-import Hero from "../components/Hero.astro";
-import About from "../components/About.astro";
-import Projects from "../components/Projects.astro";
-import Experience from "../components/Experience.astro";
-import Education from "../components/Education.astro";
-import Footer from "../components/Footer.astro";
-import { siteConfig } from "../config";
-import "../styles/global.css";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import Base from "../layouts/Base.astro";
+import { siteConfig as c } from "../config";
+
+const hasResume = existsSync(join(process.cwd(), "public", c.resume.replace(/^\//, "")));
+const titles = c.title.split("|").map((t) => t.trim());
+const external = (href: string) => href.startsWith("http");
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="generator" content={Astro.generator} />
-    <meta name="description" content={siteConfig.description} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap"
-      rel="stylesheet"
-    />
-    <title>{siteConfig.name} - {siteConfig.title}</title>
-  </head>
-  <body>
-    <Header />
-    <section>
-      <Hero />
-      <About />
-      <Projects />
-      <Experience />
-      <Education />
+<Base
+  title={`${c.name} - ${c.title}`}
+  description={c.description}
+  image="/og/home.png"
+  imageAlt="Ryan Denny, AI engineer: 93% of large claims caught in the top 5% at Jeex, 86% correct on ClaimLens's benchmark, and a Springer paper."
+>
+  <div class="page home">
+    <section class="hero" aria-labelledby="role">
+      <h1 id="role">
+        {titles.map((t, i) => <>{i > 0 && <span class="sep" aria-hidden="true"> · </span>}<span class="title">{t}</span></>)}
+      </h1>
+      <p class="lede">{c.lede}</p>
+      <p class="now">{c.now}</p>
+      <div class="buttons">
+        {hasResume && <a class="button ink" href={c.resume}>Resume (PDF)</a>}
+        <a class={hasResume ? "button" : "button ink"} href={c.social.linkedin}>LinkedIn</a>
+        <a class="button" href={c.social.github}>GitHub</a>
+      </div>
     </section>
-    <Footer />
-  </body>
-</html>
+
+    <div class="proofs">
+      {
+        c.proofs.map((p) => (
+          <article class="proof">
+            <div class="gilt" />
+            <p class="figure">{p.figure}</p>
+            <h2><a href={p.href}>{p.name}</a></h2>
+            <p class="what">{p.text}</p>
+            <p class="mono">{p.tools}</p>
+          </article>
+        ))
+      }
+    </div>
+
+    <section id="work" aria-labelledby="work-title">
+      <h2 class="section-title" id="work-title">Case studies</h2>
+      {
+        c.caseStudies.map((s) => (
+          <div class="row">
+            <div>
+              <h3><a href={s.href}>{s.name}</a></h3>
+              <p>{s.summary}</p>
+            </div>
+            <span class="mono">{s.key}</span>
+          </div>
+        ))
+      }
+    </section>
+
+    <section aria-labelledby="projects-title">
+      <h2 class="section-title" id="projects-title">Other projects</h2>
+      {
+        c.projects.map((p) => (
+          <div class="row">
+            <div>
+              <h3><a href={p.link}>{p.name}</a></h3>
+              <p>{p.description}</p>
+            </div>
+            <span class="mono">{p.tools}</span>
+          </div>
+        ))
+      }
+    </section>
+
+    <section id="experience" aria-labelledby="experience-title">
+      <h2 class="section-title" id="experience-title">Experience</h2>
+      {
+        c.experience.map((e) => (
+          <div class="row">
+            <div>
+              <h3>{e.title}, {e.company}</h3>
+              {e.description && <p>{e.description}</p>}
+              <ul>
+                {e.bullets.map((b) => <li>{b}</li>)}
+              </ul>
+              {e.href && <p class="more"><a href={e.href}>Read the case study</a></p>}
+            </div>
+            <span class="mono">{e.dateRange}{e.place && ` · ${e.place}`}</span>
+          </div>
+        ))
+      }
+    </section>
+
+    <section aria-labelledby="education-title">
+      <h2 class="section-title" id="education-title">Education</h2>
+      {
+        c.education.map((e) => (
+          <div class="row">
+            <div>
+              <h3>{e.degree}, {e.school}</h3>
+              <p>{e.notes.join(" · ")}</p>
+            </div>
+            <span class="mono">{e.dateRange}</span>
+          </div>
+        ))
+      }
+      <div class="row">
+        <div>
+          <h3><a href={c.publication.doi}>{c.publication.title}</a></h3>
+          <p>{c.publication.summary}</p>
+          <p>{c.publication.authors}. {c.publication.venue}</p>
+        </div>
+        <span class="mono">Paper</span>
+      </div>
+    </section>
+
+    <section aria-labelledby="skills-title">
+      <h2 class="section-title" id="skills-title">Skills</h2>
+      <ul class="skills">
+        {c.skills.map((s) => <li>{s}</li>)}
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .hero {
+    padding: clamp(32px, 6vw, 56px) 0 28px;
+  }
+
+  h1 {
+    font-size: clamp(1.75rem, 4.4vw, 2.5rem);
+    line-height: 1.15;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    margin-bottom: 16px;
+  }
+
+  .title {
+    white-space: nowrap;
+  }
+
+  .sep {
+    color: var(--ink-3);
+  }
+
+  .lede {
+    font-size: clamp(1.05rem, 2vw, 1.2rem);
+    max-width: 58ch;
+    margin-bottom: 10px;
+  }
+
+  .now {
+    color: var(--ink-2);
+    max-width: 60ch;
+    margin-bottom: 22px;
+  }
+
+  .proofs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    padding-bottom: 48px;
+  }
+
+  .proof {
+    display: flex;
+    flex-direction: column;
+    background: var(--dial);
+    border: 1px solid var(--line);
+    padding: 0 18px 16px;
+  }
+
+  .proof .gilt {
+    margin: 0 -18px 16px;
+  }
+
+  .figure {
+    font: 500 2.25rem/1 var(--face-mono);
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+
+  .proof h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .what {
+    color: var(--ink-2);
+    font-size: 0.95rem;
+    flex: 1;
+  }
+
+  .proof .mono {
+    margin: 0;
+  }
+
+  .skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+    font: 0.85rem/1.4 var(--face-mono);
+  }
+
+  .skills li {
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    background: var(--dial);
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 800px) {
+    .proofs {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

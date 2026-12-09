@@ -1,64 +1,43 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for Claude Code in this repository.
 
-## Project Overview
+## What this is
 
-This is a modern, minimalist portfolio template built with Astro and Tailwind CSS v4. It's designed to be easily customizable through a single configuration file while maintaining a clean, professional appearance.
+Ryan Denny's portfolio, a static Astro site deployed to GitHub Pages. **A push to `master` deploys the live site** (`.github/workflows/deploy.yml`), so never push `master` without the owner's OK.
 
-## Tech Stack
-
-- **Astro**: Static site generator
-- **Tailwind CSS v4**: Utility-first CSS framework using the new @tailwindcss/vite plugin
-- **TypeScript**: For type-safe configuration
-- **Tabler Icons**: Icon library
-
-## Development Commands
+## Commands
 
 ```bash
-npm run dev       # Start development server
-npm run build     # Build for production
-npm run preview   # Preview production build
+npm run dev       # dev server
+npm run build     # static build into dist/
+npm run og        # redraw public/og/*.png from scripts/og.mjs (headless Edge or Chrome)
 ```
 
-## Architecture
+There is no test or lint setup.
 
-The project follows a component-based architecture with all customization centralized in `src/config.ts`:
+## Structure
 
-- **Components** (`src/components/`): Individual Astro components for each section (Hero, About, Projects, Experience, Education, Header, Footer)
-- **Main Layout** (`src/pages/index.astro`): Single-page layout that imports all components
-- **Configuration** (`src/config.ts`): Single source of truth for all content and customization
+- `src/config.ts`: the home page's content and shared facts. Figures must match the owner's LinkedIn profile; don't invent or round them differently.
+- `src/layouts/Base.astro`: head (description, canonical, Open Graph and Twitter tags), the lacquer-case header and footer, font imports.
+- `src/layouts/CaseStudy.astro`: case-study frame, for personal projects only. Each case study has the same sections: problem, architecture, evaluation, what went wrong, results.
+- `src/components/Diagram.astro`: architecture diagrams as inline SVG, with a wide and a tall layout (the tall one shows below 700px).
+- `src/pages/index.astro`, `src/pages/work/*.astro`: the pages.
+- `scripts/og.mjs`: the 1200x630 Open Graph cards. Update a card's text there when a page's headline figures change, then run `npm run og`.
 
-### Key Architectural Decisions
+## Design rules
 
-1. **Single Configuration File**: All content is managed through `src/config.ts` to make customization simple
-2. **Conditional Rendering**: Sections automatically hide if their data is removed from the config
-3. **Component Independence**: Each section is a self-contained component that reads from the config
-4. **Accent Color System**: Single `accentColor` in config propagates throughout the site via CSS custom properties
+The site uses the owner's designtheory language (`C:\Projects\designtheory\design-language`), applied as ClaimLens applies it (`C:\Projects\claimlens\docs\DESIGN.md`). Only decided parts are used:
 
-## Important Implementation Details
+- Paper inside a dark lacquer case by day, Slate by night, following the system theme. Tokens give the Daylight value first in `light-dark()`.
+- Gold marks the owner's work only: the gilt seam on the three proof records and on a case study's title. Never on chrome.
+- Cinzel for the site name, section titles and a case study's title; IBM Plex Sans for text; JetBrains Mono for figures.
+- The damask (quiet step, 60x80, gold dust in the case) and the Tyrian rubric, shared with ClaimLens by the owner's choice. The rubric marks the way through a page (title line, step numbers, link underlines, current section); it is never a state or a fill.
+- No signal colours: the site has no live state. The one main action on a screen is a block of ink; other buttons are hairlines.
+- Keep it static and fast: no client-side JavaScript, no loading screens, no scroll effects. It must work at 360px wide.
 
-- The site uses Tailwind CSS v4 with the Vite plugin configuration
-- No linting or testing framework is currently configured
-- All components are in `.astro` format (not React/Vue/etc)
-- The project uses IBM Plex Mono font loaded from Google Fonts
-- Social links in the config are all optional and will conditionally render
+## Content rules
 
-## Working with Components
-
-When modifying components:
-1. Components read directly from the imported `siteConfig` object
-2. Use Tailwind utility classes for styling
-3. Maintain the existing monospace font aesthetic
-4. Use Tabler Icons for consistency with existing icons
-
-## Configuration Structure
-
-The `src/config.ts` exports a `siteConfig` object with these sections:
-- Basic info: name, title, description, accentColor
-- Social links: email, linkedin, twitter, github (all optional)
-- aboutMe: string
-- skills: string[]
-- projects: array of {name, description, link, skills}
-- experience: array of {company, title, dateRange, bullets}
-- education: array of {school, degree, dateRange, achievements}
+- Never put the owner's email, phone number or birthday on the site.
+- Nothing that could reflect badly on an employer, and no employer internals. For Jeex Innovations the site has only the experience entry and the one result on the home page: no data problems or defects, internal systems, data volumes, clients, processes or team structure. There is deliberately no Jeex case study; ask before adding anything about Jeex.
+- Plain, specific wording. No buzzwords.

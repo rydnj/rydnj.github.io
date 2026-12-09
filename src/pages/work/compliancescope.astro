@@ -1,0 +1,111 @@
+---
+// Figures from the LinkedIn profile (December 2026); design details from the code at
+// github.com/rydnj/ComplianceScope-AI-Financial-Compliance-Analyst.
+import CaseStudy from "../../layouts/CaseStudy.astro";
+import Diagram from "../../components/Diagram.astro";
+
+const wide = {
+  w: 780,
+  h: 220,
+  nodes: [
+    [0, 16, 110, "EDGAR", "10-K and 10-Q"],
+    [146, 16, 130, "Parse, chunk", "HTML into sections"],
+    [312, 16, 140, "Embed", "OpenAI embeddings"],
+    [488, 16, 150, "PostgreSQL", "pgvector"],
+    [330, 160, 200, "Risk flags", "keywords, then GPT-4o-mini"],
+    [560, 160, 200, "Answers", "RAG, GPT-4o-mini, cited"],
+  ],
+  arrows: [
+    [110, 42, 146, 42],
+    [276, 42, 312, 42],
+    [452, 42, 488, 42],
+    [548, 68, 450, 160],
+    [578, 68, 640, 160],
+  ],
+};
+
+const tall = {
+  w: 330,
+  h: 430,
+  nodes: [
+    [20, 10, 200, "EDGAR", "10-K and 10-Q"],
+    [20, 94, 200, "Parse, chunk", "HTML into sections"],
+    [20, 178, 200, "Embed", "OpenAI embeddings"],
+    [20, 262, 200, "PostgreSQL", "pgvector"],
+    [8, 370, 152, "Risk flags", "keywords, then LLM"],
+    [170, 370, 152, "Answers", "RAG with citations"],
+  ],
+  arrows: [
+    [120, 62, 120, 94],
+    [120, 146, 120, 178],
+    [120, 230, 120, 262],
+    [100, 314, 84, 370],
+    [140, 314, 246, 370],
+  ],
+};
+
+const categories = ["Material weakness", "Going concern", "Regulatory action", "Revenue recognition", "Related-party transactions", "Litigation", "Cybersecurity"];
+---
+
+<CaseStudy
+  name="ComplianceScope"
+  subtitle="An LLM compliance analyst for SEC filings"
+  summary="Screening an SEC filing for compliance risk takes an analyst 4–6 hours. ComplianceScope pulls the filing, flags risks across 7 categories and answers questions about it with citations: under 2 minutes a filing, under 3 seconds an answer."
+  facts="February 2026 · FastAPI · LangChain · OpenAI · pgvector · PostgreSQL · Streamlit · Docker"
+  links={[{ label: "Code on GitHub", href: "https://github.com/rydnj/ComplianceScope-AI-Financial-Compliance-Analyst" }]}
+  description="ComplianceScope screens SEC filings for compliance risk in under 2 minutes instead of 4–6 analyst hours, with two-tier risk detection and cited answers in under 3 seconds."
+  image="/og/compliancescope.png"
+  imageAlt="ComplianceScope case study: SEC filing screening in under 2 minutes instead of 4–6 analyst hours."
+>
+  <section aria-labelledby="problem">
+    <h2 class="section-title" id="problem">Problem</h2>
+    <div class="prose">
+      <p>10-K and 10-Q filings are long, and the risks that matter to a compliance team are often a sentence in the middle of a section: a material weakness in internal controls, going-concern doubt, an SEC investigation. Reading a filing for them takes an analyst 4–6 hours.</p>
+      <p>The goal was a first pass that finds the likely risks, points to the text behind each one, and answers follow-up questions without inventing anything.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="architecture">
+    <h2 class="section-title" id="architecture">Architecture</h2>
+    <Diagram
+      wide={wide}
+      tall={tall}
+      label="ComplianceScope architecture. Filings come from EDGAR, are parsed into sections and chunked, embedded with OpenAI embeddings and stored in PostgreSQL with pgvector. From there, risk detection runs keyword patterns and then GPT-4o-mini, and question answering retrieves sections and has GPT-4o-mini answer with citations."
+    />
+    <div class="prose">
+      <p>It pulls a company's 10-K or 10-Q from EDGAR, parses the HTML into sections, chunks them and stores their embeddings in PostgreSQL with pgvector. Risk detection runs in two tiers over every chunk:</p>
+    </div>
+    <ol class="steps">
+      <li><b>Keyword patterns</b> catch explicit phrases such as "material weakness" or "going concern". They are fast, free and precise, but they miss anything said indirectly.</li>
+      <li><b>GPT-4o-mini</b> classifies each chunk with a structured output schema to catch subtler risks. Flags below 0.7 confidence are dropped, and when both tiers flag the same chunk for the same category, the keyword flag is kept.</li>
+    </ol>
+    <div class="prose">
+      <p>The 7 categories: {categories.join(", ").toLowerCase()}. Questions go through retrieval over the same sections, and the model is told to cite the section it used and to say it doesn't know rather than guess. A FastAPI backend serves a Streamlit app for ingesting filings, reviewing flags, asking questions and generating an executive risk report.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="evaluation">
+    <h2 class="section-title" id="evaluation">Evaluation</h2>
+    <div class="prose">
+      <p>It was measured on speed: a filing is pulled, parsed and embedded in under 2 minutes, and a question is answered with citations in under 3 seconds. There is no labelled set of filings to score the flags against yet.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="wrong">
+    <h2 class="section-title" id="wrong">What went wrong</h2>
+    <ol class="steps">
+      <li><b>No labelled test set.</b> Without one, the precision and recall of the flags are unmeasured, so this page gives no accuracy figure.</li>
+      <li><b>Keywords trade recall for precision.</b> The first tier only finds risks stated in the exact phrases it knows, which leaves the subtle cases to the model and its confidence threshold.</li>
+      <li><b>The next project fixed the evaluation gap.</b> ClaimLens, built after this, has a 150-question benchmark, a red-team suite and cost tracking from the start of its evaluation.</li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="results">
+    <h2 class="section-title" id="results">Results</h2>
+    <div class="readouts">
+      <div><b>&lt;2 min</b><span>to screen a filing, against 4–6 analyst hours</span></div>
+      <div><b>&lt;3 s</b><span>per answer, with section citations</span></div>
+      <div><b>7</b><span>compliance risk categories, in two tiers</span></div>
+    </div>
+  </section>
+</CaseStudy>
